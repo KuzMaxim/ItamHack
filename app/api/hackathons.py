@@ -53,3 +53,15 @@ async def update_hackathon(
     return await service.update_hackathon(hackathon_id, update_data, current_user.id)
 
 
+@router.delete("/{hackathon_id}")
+async def delete_hackathon(
+    hackathon_id: int,
+    current_user: User = Depends(get_current_organizer),
+    db: AsyncSession = Depends(get_db),
+):
+    """Организатор может удалить хакатон"""
+    service = HackathonService(db)
+    await service.delete_hackathon(hackathon_id)
+    return {"message": "Hackathon deleted successfully"}
+
+

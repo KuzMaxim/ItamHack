@@ -98,6 +98,38 @@ export const useHackathon = (id: string) =>
     enabled: !!id,
   });
 
+export const useCreateHackathon = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: any) => apiClient.post<Hackathon>('/hackathons', data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.hackathons });
+    },
+  });
+};
+
+export const useUpdateHackathon = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: any }) =>
+      apiClient.patch<Hackathon>(`/hackathons/${id}`, data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.hackathons });
+      queryClient.invalidateQueries({ queryKey: queryKeys.hackathon(variables.id) });
+    },
+  });
+};
+
+export const useDeleteHackathon = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiClient.delete(`/hackathons/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.hackathons });
+    },
+  });
+};
+
 // ============ Profile ============
 export const useMyProfile = (hackathonId: string) =>
   useQuery({

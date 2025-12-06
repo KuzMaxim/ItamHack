@@ -29,14 +29,31 @@ class CoinsService:
                 detail="Invalid payment method. Use 'crypto' or 'telegram_stars'",
             )
         
+        payment_id = str(uuid.uuid4())
         transaction = CoinTransaction(
             user_id=user_id,
             amount=transaction_data.amount,
             payment_method=payment_method,
-            payment_id=str(uuid.uuid4()),  # Временный ID, будет заменен при подтверждении
+            payment_id=payment_id,
             status="pending",
         )
         created = await self.coins_repo.create_transaction(transaction)
+        
+        # Если оплата через Telegram Stars, отправляем инвойс боту
+        if payment_method == PaymentMethod.TELEGRAM_STARS:
+            user = await self.user_repo.get_by_id(user_id)
+            if user and user.telegram_id:
+                from core.telegram_bot import get_telegram_bot
+                bot = await get_telegram_bot()
+                if bot:
+                    await bot.send_invoice_stars(
+                        chat_id=user.telegram_id,
+                        title="Пополнение баланса",
+                        description=f"Пополнение баланса на {transaction_data.amount} монет",
+                        payload=payment_id,
+                        amount=transaction_data.amount,  # 1 звезда = 1 монета
+                    )
+        
         return CoinTransactionResponse.model_validate(created)
 
     async def process_telegram_stars_payment(

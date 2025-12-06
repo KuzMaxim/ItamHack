@@ -66,6 +66,36 @@ class TelegramBot:
         """Отправляет уведомление пользователю."""
         return await self.send_message(user_telegram_id, message)
 
+    async def send_invoice_stars(
+        self,
+        chat_id: int,
+        title: str,
+        description: str,
+        payload: str,
+        amount: int,  # Количество звезд (1 звезда = 1 монета)
+        provider_token: Optional[str] = None  # Для Stars не нужен, но может быть для других методов
+    ) -> bool:
+        """Отправляет инвойс для оплаты через Telegram Stars."""
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                payload_data = {
+                    "chat_id": chat_id,
+                    "title": title,
+                    "description": description,
+                    "payload": payload,
+                    "currency": "XTR",  # Telegram Stars
+                    "prices": [{"label": "Монеты", "amount": amount}],
+                }
+                
+                response = await client.post(
+                    f"{self.base_url}/sendInvoice",
+                    json=payload_data
+                )
+                return response.status_code == 200 and response.json().get("ok", False)
+        except Exception as e:
+            logger.error(f"Error sending invoice: {e}")
+            return False
+
     async def answer_callback_query(self, callback_query_id: str, text: Optional[str] = None, show_alert: bool = False) -> bool:
         """Отвечает на callback запрос."""
         try:

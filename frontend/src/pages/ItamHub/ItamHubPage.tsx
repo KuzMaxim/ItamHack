@@ -110,28 +110,6 @@ export const ItamHubPage = () => {
                 </div>
               </Card>
             </motion.div>
-
-            {/* Placeholder cards */}
-            {[...Array(7)].map((_, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
-              >
-                <Card className="overflow-hidden bg-zinc-900 border-zinc-800 opacity-50">
-                  <div className="relative aspect-video bg-zinc-800 flex items-center justify-center">
-                    <span className="text-zinc-600 text-sm">Скоро</span>
-                  </div>
-                  <div className="p-3">
-                    <h3 className="text-white font-semibold text-sm line-clamp-2 mb-1">
-                      Скоро новое видео...
-                    </h3>
-                    <p className="text-gray-400 text-xs">Coming soon</p>
-                  </div>
-                </Card>
-              </motion.div>
-            ))}
           </div>
         </div>
       </div>

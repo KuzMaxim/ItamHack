@@ -62,6 +62,36 @@ export const HackathonCard = ({ hackathon, index }: HackathonCardProps) => {
             {hackathon.description}
           </p>
 
+          {/* Progress Bar */}
+          {(() => {
+            const now = new Date();
+            const start = new Date(hackathon.start_date);
+            const end = new Date(hackathon.end_date);
+            const total = end.getTime() - start.getTime();
+            const elapsed = now.getTime() - start.getTime();
+            const progress = Math.max(0, Math.min(100, (elapsed / total) * 100));
+            const daysTotal = Math.ceil(total / (1000 * 60 * 60 * 24));
+            const daysElapsed = Math.max(0, Math.ceil(elapsed / (1000 * 60 * 60 * 24)));
+            
+            if (hackathon.status === 'active' && progress > 0 && progress < 100) {
+              return (
+                <div className="mb-4">
+                  <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                    <span>{daysElapsed} из {daysTotal} дней</span>
+                    <span>{Math.round(progress)}%</span>
+                  </div>
+                  <div className="w-full bg-secondary rounded-full h-2">
+                    <div
+                      className="bg-primary h-2 rounded-full transition-all duration-300"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            }
+            return null;
+          })()}
+
           {/* Meta */}
           <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-4">
             <div className="flex items-center gap-1.5">

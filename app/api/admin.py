@@ -5,9 +5,11 @@ from core.dependencies import get_current_admin
 from services.hackathon_service import HackathonService
 from services.team_service import TeamService
 from services.participant_profile_service import ParticipantProfileService
+from services.user_service import UserService
 from schemas.hackathon import HackathonResponse, HackathonCreate, HackathonUpdate
 from schemas.team import TeamResponse, TeamUpdate
 from schemas.participant_profile import ParticipantProfileResponse
+from schemas.user import UserResponse
 from models.user import User
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -102,4 +104,41 @@ async def admin_update_participant_profile(
         status_code=status.HTTP_501_NOT_IMPLEMENTED,
         detail="Not implemented yet",
     )
+
+
+# ============ Users ============
+@router.patch("/users/{user_id}/block")
+async def admin_block_user(
+    user_id: int,
+    current_user: User = Depends(get_current_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Заблокировать пользователя"""
+    service = UserService(db)
+    await service.block_user(user_id)
+    return {"message": "User blocked successfully"}
+
+
+@router.patch("/users/{user_id}/unblock")
+async def admin_unblock_user(
+    user_id: int,
+    current_user: User = Depends(get_current_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Разблокировать пользователя"""
+    service = UserService(db)
+    await service.unblock_user(user_id)
+    return {"message": "User unblocked successfully"}
+
+
+@router.post("/users/fake")
+async def admin_create_fake_users(
+    count: int = 10,
+    current_user: User = Depends(get_current_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Создать фальшивых пользователей"""
+    service = UserService(db)
+    users = await service.create_fake_users(count)
+    return {"message": f"Created {len(users)} fake users", "users": [UserResponse.model_validate(u) for u in users]}
 

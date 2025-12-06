@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Home, Users, UsersRound, User, Bell, Settings, Terminal, ChevronLeft, ChevronRight, LogOut, Coins, ShoppingCart, Video } from 'lucide-react';
+import { Home, Users, UsersRound, User, Bell, Settings, Terminal, ChevronLeft, ChevronRight, LogOut, Coins, ShoppingCart, Video, Package } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -21,6 +21,7 @@ const navItems: NavItem[] = [
   { icon: Coins, label: 'Itam.Dodep', href: '/casino' },
   { icon: ShoppingCart, label: 'Площадка', href: '/marketplace' },
   { icon: Video, label: 'ItamHub', href: '/itamhub' },
+  { icon: Package, label: 'ItamКрякен', href: '/itamkraken' },
   { icon: Bell, label: 'Уведомления', href: '/notifications' },
   { icon: Settings, label: 'Настройки', href: '/settings' },
 ];

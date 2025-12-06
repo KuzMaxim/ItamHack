@@ -19,6 +19,7 @@ import { CasinoPage } from "@/pages/Casino/CasinoPage";
 import { MarketplacePage } from "@/pages/Marketplace/MarketplacePage";
 import { SettingsPage } from "@/pages/Settings/SettingsPage";
 import { ItamHubPage } from "@/pages/ItamHub/ItamHubPage";
+import { ItamKrakenPage } from "@/pages/ItamKraken/ItamKrakenPage";
 import NotFound from "./pages/NotFound";
 
 const App = () => (
@@ -45,6 +46,7 @@ const App = () => (
             <Route path="/marketplace" element={<MarketplacePage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/itamhub" element={<ItamHubPage />} />
+            <Route path="/itamkraken" element={<ItamKrakenPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Home, Users, UsersRound, User, Bell, Coins, ShoppingCart } from 'lucide-react';
+import { Home, Users, UsersRound, User, Bell, Coins, ShoppingCart, Package } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
@@ -13,8 +13,8 @@ const navItems: NavItem[] = [
   { icon: Home, label: 'Хакатоны', href: '/' },
   { icon: Coins, label: 'Dodep', href: '/casino' },
   { icon: ShoppingCart, label: 'Площадка', href: '/marketplace' },
+  { icon: Package, label: 'Крякен', href: '/itamkraken' },
   { icon: User, label: 'Профиль', href: '/profile' },
-  { icon: Bell, label: 'Уведомления', href: '/notifications' },
 ];
 
 export const BottomNav = () => {

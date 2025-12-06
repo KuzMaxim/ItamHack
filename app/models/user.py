@@ -19,6 +19,7 @@ class User(Base):
     last_name = Column(String, nullable=True)
     role = Column(SQLEnum(UserRole), default=UserRole.PARTICIPANT, nullable=False)
     coins = Column(Integer, default=10, nullable=False)  # Внутренняя валюта, 10 при регистрации
+    is_blocked = Column(Integer, default=0, nullable=False)  # 0 = не заблокирован, 1 = заблокирован
 
     # Relationships
     created_hackathons = relationship("Hackathon", back_populates="creator", foreign_keys="Hackathon.created_by")

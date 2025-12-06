@@ -17,6 +17,7 @@ from api import (
     casino,
     marketplace,
     coins,
+    itamkraken,
 )
 import asyncio
 import logging
@@ -53,6 +54,7 @@ except ImportError:
 app.include_router(casino.router)  # Казино
 app.include_router(marketplace.router)  # Площадка
 app.include_router(coins.router)  # Пополнение монет
+app.include_router(itamkraken.router)  # ItamКрякен
 
 
 @app.on_event("startup")
