@@ -32,6 +32,27 @@ async def deposit_via_telegram_stars(
     return await service.process_telegram_stars_payment(current_user.id, amount, payment_id)
 
 
+@router.post("/deposit/telegram-stars/webhook", response_model=CoinTransactionResponse)
+async def deposit_via_telegram_stars_webhook(
+    data: dict,
+    db: AsyncSession = Depends(get_db),
+):
+    """Webhook для Telegram Stars (без авторизации, проверка через Telegram)"""
+    # TODO: Добавить проверку подписи от Telegram
+    user_id = data.get("user_id")
+    amount = data.get("amount")
+    payment_id = data.get("payment_id")
+    
+    if not user_id or not amount or not payment_id:
+        raise HTTPException(
+            status_code=400,
+            detail="Missing required fields",
+        )
+    
+    service = CoinsService(db)
+    return await service.process_telegram_stars_payment(user_id, amount, payment_id)
+
+
 @router.get("/transactions", response_model=list[CoinTransactionResponse])
 async def get_my_transactions(
     current_user: User = Depends(get_current_user),

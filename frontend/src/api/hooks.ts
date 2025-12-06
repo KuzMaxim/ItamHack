@@ -15,6 +15,15 @@ import type {
   TeamsFilter,
   HackathonStats,
   User,
+  CasinoBet,
+  CasinoWheelSpinRequest,
+  CasinoWheelSpinResponse,
+  CasinoSlotSpinRequest,
+  CasinoSlotSpinResponse,
+  MarketplaceListing,
+  CreateMarketplaceListingRequest,
+  CoinTransaction,
+  CreateCoinTransactionRequest,
 } from './types';
 
 // Backend-specific types (to adapt responses to frontend models)
@@ -46,6 +55,10 @@ export const queryKeys = {
   notifications: ['notifications'] as const,
   hackathonStats: (hackathonId: string) => ['hackathonStats', hackathonId] as const,
   me: ['me'] as const,
+  casinoBets: ['casino', 'bets'] as const,
+  marketplaceListings: ['marketplace', 'listings'] as const,
+  myMarketplaceListings: ['marketplace', 'my', 'listings'] as const,
+  coinTransactions: ['coins', 'transactions'] as const,
 };
 
 // ============ User ============
@@ -315,3 +328,94 @@ export const useHackathonStats = (hackathonId: string) =>
     queryFn: () => apiClient.get<HackathonStats>(`/hackathons/${hackathonId}/stats`),
     enabled: !!hackathonId,
   });
+
+// ============ Casino ============
+export const useCasinoBets = () =>
+  useQuery({
+    queryKey: queryKeys.casinoBets,
+    queryFn: () => apiClient.get<CasinoBet[]>('/casino/bets'),
+  });
+
+export const useSpinWheel = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CasinoWheelSpinRequest) =>
+      apiClient.post<CasinoWheelSpinResponse>('/casino/wheel/spin', data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.casinoBets });
+      queryClient.invalidateQueries({ queryKey: queryKeys.me });
+    },
+  });
+};
+
+export const useSpinSlot = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CasinoSlotSpinRequest) =>
+      apiClient.post<CasinoSlotSpinResponse>('/casino/slot/spin', data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.casinoBets });
+      queryClient.invalidateQueries({ queryKey: queryKeys.me });
+    },
+  });
+};
+
+// ============ Marketplace ============
+export const useMarketplaceListings = (listingType?: string) =>
+  useQuery({
+    queryKey: [...queryKeys.marketplaceListings, listingType],
+    queryFn: () => {
+      const params = listingType ? `?listing_type=${listingType}` : '';
+      return apiClient.get<MarketplaceListing[]>(`/marketplace/listings${params}`);
+    },
+  });
+
+export const useMyMarketplaceListings = () =>
+  useQuery({
+    queryKey: queryKeys.myMarketplaceListings,
+    queryFn: () => apiClient.get<MarketplaceListing[]>('/marketplace/my/listings'),
+  });
+
+export const useCreateMarketplaceListing = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateMarketplaceListingRequest) =>
+      apiClient.post<MarketplaceListing>('/marketplace/listings', data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.marketplaceListings });
+      queryClient.invalidateQueries({ queryKey: queryKeys.myMarketplaceListings });
+    },
+  });
+};
+
+export const usePurchaseMarketplaceListing = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (listingId: number) =>
+      apiClient.post(`/marketplace/listings/${listingId}/purchase`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.marketplaceListings });
+      queryClient.invalidateQueries({ queryKey: queryKeys.myMarketplaceListings });
+      queryClient.invalidateQueries({ queryKey: queryKeys.me });
+    },
+  });
+};
+
+// ============ Coins ============
+export const useCoinTransactions = () =>
+  useQuery({
+    queryKey: queryKeys.coinTransactions,
+    queryFn: () => apiClient.get<CoinTransaction[]>('/coins/transactions'),
+  });
+
+export const useDepositCoins = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateCoinTransactionRequest) =>
+      apiClient.post<CoinTransaction>('/coins/deposit', data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.coinTransactions });
+      queryClient.invalidateQueries({ queryKey: queryKeys.me });
+    },
+  });
+};

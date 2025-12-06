@@ -51,3 +51,13 @@ async def verify_code(
     return await service.verify_code_and_get_tokens(request.username, request.code)
 
 
+@router.post("/check-status", response_model=TokenResponse)
+async def check_auth_status(
+    request: GenerateCodeRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Проверяет статус авторизации после отправки кода боту. Выдает токены если код подтвержден."""
+    service = AuthService(db)
+    return await service.check_and_get_tokens(request.username)
+
+

@@ -8,6 +8,15 @@ from models.team_invitation import TeamInvitation
 from models.join_request import JoinRequest
 from models.notification import Notification
 from models.verification_code import VerificationCode
+from models.casino import CasinoBet, CasinoCoefficient
+from models.marketplace import (
+    MarketplaceListing,
+    MarketplacePurchase,
+    CoinTransaction,
+    PaymentMethod,
+    ListingType,
+    ListingStatus,
+)
 
 __all__ = [
     "User",
@@ -21,5 +30,13 @@ __all__ = [
     "JoinRequest",
     "Notification",
     "VerificationCode",
+    "CasinoBet",
+    "CasinoCoefficient",
+    "MarketplaceListing",
+    "MarketplacePurchase",
+    "CoinTransaction",
+    "PaymentMethod",
+    "ListingType",
+    "ListingStatus",
 ]
 

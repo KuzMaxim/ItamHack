@@ -8,6 +8,8 @@ from schemas.casino import (
     CasinoBetResponse,
     CasinoWheelSpinRequest,
     CasinoWheelSpinResponse,
+    CasinoSlotSpinRequest,
+    CasinoSlotSpinResponse,
     CasinoCoefficientResponse,
 )
 from models.user import User
@@ -34,6 +36,18 @@ async def get_my_bets(
     """Получить историю ставок пользователя"""
     service = CasinoService(db)
     return await service.get_user_bets(current_user.id)
+
+
+@router.post("/slot/spin", response_model=CasinoSlotSpinResponse)
+async def spin_slot(
+    request: CasinoSlotSpinRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Крутить однорукого бандита"""
+    service = CasinoService(db)
+    result = await service.spin_slot(current_user.id, request.bet_amount)
+    return CasinoSlotSpinResponse(**result)
 
 
 @router.get("/coefficients", response_model=list[CasinoCoefficientResponse])

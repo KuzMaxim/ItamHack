@@ -439,7 +439,7 @@ class TelegramBotService:
             await bot.send_message(chat_id, "❌ Произошла ошибка. Попробуйте позже.")
 
     async def handle_verification_code(self, chat_id: int, user: dict, code: str):
-        """Обрабатывает код верификации, отправленный пользователем боту."""
+        """Обрабатывает код верификации, отправленный пользователем боту. Просто подтверждает авторизацию."""
         bot = await get_telegram_bot()
         if not bot:
             return
@@ -451,17 +451,31 @@ class TelegramBotService:
             await bot.send_message(chat_id, "❌ Не удалось определить ваш Telegram ID или username.")
             return
         
-        # Проверяем код и получаем bot_code
+        # Проверяем код и подтверждаем авторизацию
         try:
-            bot_code = await self.code_repo.verify_code_by_bot(username, code, telegram_id)
-            if bot_code:
-                await bot.send_message(
-                    chat_id,
-                    f"✅ Код подтвержден! Теперь введите этот код в приложении:\n\n"
-                    f"🔐 <code>{bot_code}</code>\n\n"
-                    f"Этот код отличается от того, что вы отправили боту для безопасности.",
-                    parse_mode="HTML"
-                )
+            # Проверяем код и обновляем telegram_id пользователя
+            is_valid = await self.code_repo.verify_code_by_bot_simple(username, code, telegram_id)
+            if is_valid:
+                # Обновляем роль пользователя если он админ
+                from core.config import settings
+                db_user = await self.user_repo.get_by_username(username)
+                if db_user:
+                    if username.lower() in [u.lower() for u in settings.admin_usernames_list]:
+                        if db_user.role != "organizer":
+                            db_user.role = "organizer"
+                            await self.db.commit()
+                            await self.db.refresh(db_user)
+                    
+                    await bot.send_message(
+                        chat_id,
+                        "✅ Авторизация успешно подтверждена!\n\n"
+                        "Теперь вы можете вернуться на сайт и использовать приложение."
+                    )
+                else:
+                    await bot.send_message(
+                        chat_id,
+                        "❌ Пользователь не найден. Попробуйте снова."
+                    )
             else:
                 await bot.send_message(
                     chat_id,

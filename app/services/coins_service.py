@@ -20,10 +20,19 @@ class CoinsService:
         self, user_id: int, transaction_data: CoinTransactionCreate
     ) -> CoinTransactionResponse:
         """Создать транзакцию пополнения (ожидает подтверждения платежа)"""
+        # Преобразуем строку в PaymentMethod enum
+        try:
+            payment_method = PaymentMethod(transaction_data.payment_method)
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid payment method. Use 'crypto' or 'telegram_stars'",
+            )
+        
         transaction = CoinTransaction(
             user_id=user_id,
             amount=transaction_data.amount,
-            payment_method=transaction_data.payment_method,
+            payment_method=payment_method,
             payment_id=str(uuid.uuid4()),  # Временный ID, будет заменен при подтверждении
             status="pending",
         )

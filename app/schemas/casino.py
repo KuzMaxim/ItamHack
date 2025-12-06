@@ -43,3 +43,13 @@ class CasinoWheelSpinResponse(BaseModel):
     win: bool
     win_amount: int
 
+
+class CasinoSlotSpinRequest(BaseModel):
+    bet_amount: int
+
+
+class CasinoSlotSpinResponse(BaseModel):
+    bet: CasinoBetResponse
+    reels: list[str]
+    win: bool
+    win_amount: int

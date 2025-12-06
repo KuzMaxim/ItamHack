@@ -50,4 +50,3 @@ class MarketplaceRepository:
         await self.session.commit()
         await self.session.refresh(purchase)
         return purchase
-

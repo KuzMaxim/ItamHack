@@ -57,6 +57,12 @@ app.include_router(coins.router)  # Пополнение монет
 
 @app.on_event("startup")
 async def startup():
+    # Автоматическое создание таблиц при старте
+    from core.database import engine, Base
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    logger.info("Database tables created/verified")
+    
     # Проверяем валидность токена бота при старте
     try:
         await verify_bot_token_on_startup()

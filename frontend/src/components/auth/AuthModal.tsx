@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, ExternalLink, CheckCircle2, ArrowLeft, Copy, Check } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -24,6 +24,7 @@ export const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [generatedCode, setGeneratedCode] = useState('');
   const [copied, setCopied] = useState(false);
+  const [checkIntervalId, setCheckIntervalId] = useState<NodeJS.Timeout | null>(null);
 
   const handleSubmitUsername = async () => {
     if (!username.trim()) {
@@ -33,6 +34,12 @@ export const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         variant: "destructive",
       });
       return;
+    }
+
+    // Останавливаем предыдущий polling если он есть
+    if (checkIntervalId) {
+      clearInterval(checkIntervalId);
+      setCheckIntervalId(null);
     }
 
     setIsLoading(true);
@@ -49,64 +56,65 @@ export const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         title: "Код отправлен",
         description: `Отправьте код ${response.code} боту @ZZZ_Goida_bot`,
       });
+      
+      // Начинаем проверку статуса авторизации каждые 2 секунды
+      const checkInterval = setInterval(async () => {
+        try {
+          const statusResponse = await apiClient.post<{
+            access_token: string;
+            refresh_token: string;
+            user: User;
+          }>('/auth/check-status', {
+            username: username.trim().replace('@', ''),
+          });
+          
+          // Авторизация успешна
+          clearInterval(checkInterval);
+          setCheckIntervalId(null);
+          
+          // Сохраняем токены ПЕРЕД вызовом onSuccess
+          setAuthToken(statusResponse.access_token);
+          setRefreshToken(statusResponse.refresh_token);
+          localStorage.setItem('user', JSON.stringify(statusResponse.user));
+          
+          // Небольшая задержка чтобы токены успели сохраниться
+          await new Promise(resolve => setTimeout(resolve, 100));
+          
+          onSuccess(statusResponse.user, statusResponse.access_token, statusResponse.refresh_token);
+          
+          toast({
+            title: "Успешная авторизация",
+            description: "Добро пожаловать!",
+          });
+          
+          // Сброс формы
+          setStep('username');
+          setUsername('');
+          setCode('');
+          setGeneratedCode('');
+          onClose();
+        } catch (error: any) {
+          // Игнорируем ошибки проверки статуса (пользователь еще не отправил код боту)
+          // Если это сообщение о том, что токены уже выданы, останавливаем polling
+          const errorMessage = error.message || error.toString() || '';
+          if (errorMessage.includes('Tokens already issued')) {
+            clearInterval(checkInterval);
+            setCheckIntervalId(null);
+          }
+        }
+      }, 2000);
+      
+      setCheckIntervalId(checkInterval);
+      
+      // Останавливаем проверку через 5 минут
+      setTimeout(() => {
+        clearInterval(checkInterval);
+        setCheckIntervalId(null);
+      }, 5 * 60 * 1000);
     } catch (error: any) {
       toast({
         title: "Ошибка",
         description: error.message || "Не удалось сгенерировать код",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleVerifyCode = async () => {
-    if (!code.trim() || code.length !== 6) {
-      toast({
-        title: "Ошибка",
-        description: "Введите 6-значный код",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsLoading(true);
-    
-    try {
-      const response = await apiClient.post<{
-        access_token: string;
-        refresh_token: string;
-        user: User;
-      }>('/auth/verify-code', {
-        username: username.trim().replace('@', ''),
-        code: code.trim(),
-      });
-      
-      // Сохраняем токены ПЕРЕД вызовом onSuccess
-      setAuthToken(response.access_token);
-      setRefreshToken(response.refresh_token);
-      localStorage.setItem('user', JSON.stringify(response.user));
-      
-      // Небольшая задержка чтобы токены успели сохраниться
-      await new Promise(resolve => setTimeout(resolve, 100));
-      
-      onSuccess(response.user, response.access_token, response.refresh_token);
-      
-      toast({
-        title: "Успешная авторизация",
-        description: "Добро пожаловать!",
-      });
-      
-      // Сброс формы
-      setStep('username');
-      setUsername('');
-      setCode('');
-      setGeneratedCode('');
-      onClose();
-    } catch (error: any) {
-      toast({
-        title: "Неверный код",
-        description: error.message || "Проверьте код и попробуйте снова",
         variant: "destructive",
       });
     } finally {
@@ -122,12 +130,26 @@ export const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
   };
 
   const handleClose = () => {
+    // Останавливаем polling если он активен
+    if (checkIntervalId) {
+      clearInterval(checkIntervalId);
+      setCheckIntervalId(null);
+    }
     setStep('username');
     setUsername('');
     setCode('');
     setGeneratedCode('');
     onClose();
   };
+
+  // Очищаем interval при размонтировании компонента
+  useEffect(() => {
+    return () => {
+      if (checkIntervalId) {
+        clearInterval(checkIntervalId);
+      }
+    };
+  }, [checkIntervalId]);
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
@@ -213,7 +235,7 @@ export const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
               
               <div className="text-center mb-4">
                 <h3 className="text-lg font-semibold mb-2">
-                  Введите код от бота
+                  Отправьте код боту
                 </h3>
                 <p className="text-muted-foreground text-sm mb-3">
                   Отправьте код <span className="text-primary font-mono font-bold text-lg">{generatedCode}</span> боту @ZZZ_Goida_bot
@@ -251,46 +273,22 @@ export const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                     )}
                   </Button>
                 </div>
-                <p className="text-muted-foreground text-sm">
-                  Затем введите код, который бот отправит вам в ответ
+                <p className="text-muted-foreground text-sm mb-4">
+                  После отправки кода боту авторизация подтвердится автоматически
                 </p>
+                <motion.div
+                  animate={{ opacity: [0.5, 1, 0.5] }}
+                  transition={{ repeat: Infinity, duration: 2 }}
+                  className="text-primary text-sm"
+                >
+                  Ожидание подтверждения...
+                </motion.div>
               </div>
 
               <div className="space-y-4">
-                <Input
-                  placeholder="Код подтверждения"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  className="text-center text-xl tracking-widest font-mono"
-                  maxLength={6}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && code.length === 6) {
-                      handleVerifyCode();
-                    }
-                  }}
-                />
-                
                 <Button
                   variant="neon"
                   size="lg"
-                  className="w-full"
-                  onClick={handleVerifyCode}
-                  disabled={isLoading || code.length !== 6}
-                >
-                  {isLoading ? (
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-                      className="w-5 h-5 border-2 border-primary-foreground border-t-transparent rounded-full"
-                    />
-                  ) : (
-                    'Подтвердить'
-                  )}
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
                   className="w-full"
                   onClick={() => window.open('https://t.me/ZZZ_Goida_bot', '_blank')}
                 >

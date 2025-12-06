@@ -15,6 +15,10 @@ import { TeamsPage } from "@/pages/Teams/TeamsPage";
 import { CreateTeamPage } from "@/pages/Teams/CreateTeamPage";
 import { NotificationsPage } from "@/pages/Notifications/NotificationsPage";
 import { AuthPage } from "@/pages/Auth/AuthPage";
+import { CasinoPage } from "@/pages/Casino/CasinoPage";
+import { MarketplacePage } from "@/pages/Marketplace/MarketplacePage";
+import { SettingsPage } from "@/pages/Settings/SettingsPage";
+import { ItamHubPage } from "@/pages/ItamHub/ItamHubPage";
 import NotFound from "./pages/NotFound";
 
 const App = () => (
@@ -37,6 +41,10 @@ const App = () => (
             <Route path="/teams" element={<TeamsPage />} />
             <Route path="/teams/create" element={<CreateTeamPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/casino" element={<CasinoPage />} />
+            <Route path="/marketplace" element={<MarketplacePage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/itamhub" element={<ItamHubPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

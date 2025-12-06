@@ -26,17 +26,21 @@ class Settings(BaseSettings):
     
     # Admin usernames (без @, через запятую)
     ADMIN_USERNAMES: str = ""
+    # Для обратной совместимости с ADMINS
+    ADMINS: str = ""
     
     @property
     def admin_usernames_list(self) -> list[str]:
         """Возвращает список админских ников"""
-        if not self.ADMIN_USERNAMES:
+        admins_str = self.ADMIN_USERNAMES or self.ADMINS
+        if not admins_str:
             return []
-        return [username.strip().lstrip('@') for username in self.ADMIN_USERNAMES.split(',') if username.strip()]
+        return [username.strip().lstrip('@') for username in admins_str.split(',') if username.strip()]
     
     class Config:
         env_file = ".env"
         case_sensitive = True
+        extra = "ignore"  # Игнорировать дополнительные поля из .env
 
 
 settings = Settings()

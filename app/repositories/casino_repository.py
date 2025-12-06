@@ -40,4 +40,3 @@ class CasinoRepository:
         await self.session.commit()
         await self.session.refresh(coeff)
         return coeff
-

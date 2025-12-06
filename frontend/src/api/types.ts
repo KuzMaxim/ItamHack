@@ -2,12 +2,13 @@
 
 export interface User {
   id: string;
-  telegram_id: number;
+  telegram_id?: number;
   username?: string;
-  first_name: string;
+  first_name?: string;
   last_name?: string;
   photo_url?: string;
   role: 'participant' | 'organizer' | 'admin';
+  coins: number;
   created_at: string;
 }
 
@@ -166,4 +167,87 @@ export interface HackathonStats {
   skills_distribution: Record<string, number>;
   roles_distribution: Record<string, number>;
   teams_by_status: Record<string, number>;
+}
+
+// Casino Types
+export interface CasinoBet {
+  id: number;
+  user_id: number;
+  game_type: 'wheel' | 'dice' | 'slot';
+  bet_amount: number;
+  multiplier: number;
+  win_amount?: number;
+  result?: string;
+  created_at: string;
+}
+
+export interface CasinoWheelSpinRequest {
+  bet_amount: number;
+}
+
+export interface CasinoWheelSpinResponse {
+  bet: CasinoBet;
+  sector: string;
+  win: boolean;
+  win_amount: number;
+}
+
+export interface CasinoSlotSpinRequest {
+  bet_amount: number;
+}
+
+export interface CasinoSlotSpinResponse {
+  bet: CasinoBet;
+  reels: string[];
+  win: boolean;
+  win_amount: number;
+}
+
+// Marketplace Types
+export interface MarketplaceListing {
+  id: number;
+  seller_id: number;
+  listing_type: 'llm_token' | 'server_rental' | 'hackathon_invitation' | 'other';
+  title: string;
+  description?: string;
+  price: number;
+  token_amount?: number;
+  llm_provider?: string;
+  server_specs?: string;
+  rental_hours?: number;
+  hackathon_id?: number;
+  required_grade?: string;
+  required_role?: string;
+  status: 'active' | 'sold' | 'cancelled';
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateMarketplaceListingRequest {
+  listing_type: 'llm_token' | 'server_rental' | 'hackathon_invitation' | 'other';
+  title: string;
+  description?: string;
+  price: number;
+  token_amount?: number;
+  llm_provider?: string;
+  server_specs?: string;
+  rental_hours?: number;
+  hackathon_id?: number;
+  required_grade?: string;
+  required_role?: string;
+}
+
+export interface CoinTransaction {
+  id: number;
+  user_id: number;
+  amount: number;
+  payment_method: 'crypto' | 'telegram_stars';
+  payment_id?: string;
+  status: 'pending' | 'completed' | 'failed';
+  created_at: string;
+}
+
+export interface CreateCoinTransactionRequest {
+  amount: number;
+  payment_method: 'crypto' | 'telegram_stars';
 }

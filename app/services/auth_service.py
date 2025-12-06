@@ -8,6 +8,7 @@ from repositories.verification_code_repository import VerificationCodeRepository
 from schemas.auth import TokenResponse, RefreshTokenRequest, GenerateCodeRequest, VerifyCodeRequest
 from schemas.user import UserResponse
 from fastapi import HTTPException, status
+from datetime import timezone
 
 
 class AuthService:
@@ -148,4 +149,64 @@ class AuthService:
         
         logger.info(f"Returning TokenResponse with access_token length: {len(response.access_token)}")
         return response
+
+    async def check_and_get_tokens(self, username: str) -> TokenResponse:
+        """Проверяет, подтвержден ли код ботом, и выдает токены если да."""
+        username = username.lstrip('@')
+        
+        user = await self.user_repo.get_by_username(username)
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found",
+            )
+        
+        # Проверяем, что есть недавно использованный код (значит бот подтвердил)
+        # get_used_code уже проверяет, что код был создан недавно и использован ботом
+        verification_code = await self.code_repo.get_used_code(username)
+        if not verification_code:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Code not verified yet. Please send the code to @ZZZ_Goida_bot first.",
+            )
+        
+        # Дополнительная проверка: убеждаемся, что telegram_id установлен (значит бот подтвердил код)
+        if not user.telegram_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Please send the code to @ZZZ_Goida_bot first.",
+            )
+        
+        # Проверяем, что токены еще не выдавались для этого кода
+        # get_used_code уже фильтрует по bot_code IS NULL, так что эта проверка не нужна
+        # Но оставим для безопасности
+        if verification_code.bot_code is not None and verification_code.bot_code != "":
+            # Токены уже выдавались для этого кода
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Tokens already issued for this code. Please generate a new code.",
+            )
+        
+        if username.lower() in [u.lower() for u in settings.admin_usernames_list]:
+            if user.role != "organizer":
+                user.role = "organizer"
+                await self.db.commit()
+                await self.db.refresh(user)
+        
+        access_token = create_access_token(data={"sub": str(user.id)})
+        refresh_token_str = create_refresh_token(data={"sub": str(user.id)})
+        
+        # Помечаем код как использованный для выдачи токенов (используем bot_code как флаг)
+        verification_code.bot_code = "TOKENS_ISSUED"
+        await self.db.commit()
+        
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.info(f"Generated tokens for user {user.id} via check_and_get_tokens")
+        
+        return TokenResponse(
+            access_token=access_token,
+            refresh_token=refresh_token_str,
+            user=UserResponse.model_validate(user),
+        )
 

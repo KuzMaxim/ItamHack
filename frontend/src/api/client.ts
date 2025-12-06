@@ -115,9 +115,9 @@ class ApiClient {
       });
 
       if (!response.ok) {
-        // Если 401, пробуем обновить токен (только для не-auth endpoints)
-        if (response.status === 401 && token && !endpoint.includes('/auth/')) {
-          console.log('[API] Got 401, trying to refresh token...');
+        // Если 401 или 403, пробуем обновить токен (только для не-auth endpoints)
+        if ((response.status === 401 || response.status === 403) && token && !endpoint.includes('/auth/')) {
+          console.log(`[API] Got ${response.status}, trying to refresh token...`);
           const newToken = await refreshAccessToken();
           if (newToken) {
             console.log('[API] Token refreshed, retrying request');
@@ -130,6 +130,10 @@ class ApiClient {
             if (retryResponse.ok) {
               return retryResponse.json();
             }
+            // Если повторный запрос тоже не удался, пробуем еще раз с новым токеном
+            const errorData = await retryResponse.json().catch(() => ({ message: 'Request failed' }));
+            console.error(`[API] Retry failed: ${endpoint}`, errorData);
+            throw new Error(errorData.message || errorData.detail || `HTTP ${retryResponse.status}`);
           } else {
             console.log('[API] Token refresh failed, clearing tokens');
             // Если refresh не удался - очищаем токены

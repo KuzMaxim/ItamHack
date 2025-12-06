@@ -9,6 +9,7 @@ class ListingType(str, enum.Enum):
     LLM_TOKEN = "llm_token"  # Токен для LLM
     SERVER_RENTAL = "server_rental"  # Аренда сервера
     HACKATHON_INVITATION = "hackathon_invitation"  # Приглашение в хакатон
+    OTHER = "other"  # Другое
 
 
 class ListingStatus(str, enum.Enum):
@@ -22,7 +23,7 @@ class MarketplaceListing(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     seller_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    listing_type = Column(SQLEnum(ListingType), nullable=False)
+    listing_type = Column(SQLEnum(ListingType, native_enum=False, length=50), nullable=False)
     title = Column(String, nullable=False)
     description = Column(Text, nullable=True)
     price = Column(Integer, nullable=False)  # Цена в монетах
@@ -41,7 +42,7 @@ class MarketplaceListing(Base):
     required_grade = Column(String, nullable=True)  # Требуемый грейд (junior, middle, senior)
     required_role = Column(String, nullable=True)  # Требуемая роль (frontend, backend, etc.)
     
-    status = Column(SQLEnum(ListingStatus), default=ListingStatus.ACTIVE, nullable=False)
+    status = Column(SQLEnum(ListingStatus, native_enum=False, length=50), default=ListingStatus.ACTIVE, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
@@ -76,11 +77,11 @@ class CoinTransaction(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     amount = Column(Integer, nullable=False)  # Количество монет
-    payment_method = Column(SQLEnum(PaymentMethod), nullable=False)
+    payment_method = Column(SQLEnum(PaymentMethod, native_enum=False, length=50), nullable=False)
     payment_id = Column(String, nullable=True)  # ID платежа в платежной системе
     status = Column(String, default="pending", nullable=False)  # pending, completed, failed
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id])
+    user = relationship("User", foreign_keys=[user_id], overlaps="coin_transactions")
 

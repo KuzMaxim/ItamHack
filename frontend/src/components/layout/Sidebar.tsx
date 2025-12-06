@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Home, Users, UsersRound, User, Bell, Settings, Terminal, ChevronLeft, ChevronRight, LogOut } from 'lucide-react';
+import { Home, Users, UsersRound, User, Bell, Settings, Terminal, ChevronLeft, ChevronRight, LogOut, Coins, ShoppingCart, Video } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -18,6 +18,9 @@ const navItems: NavItem[] = [
   { icon: Users, label: 'Участники', href: '/participants' },
   { icon: UsersRound, label: 'Команды', href: '/teams' },
   { icon: User, label: 'Профиль', href: '/profile' },
+  { icon: Coins, label: 'Itam.Dodep', href: '/casino' },
+  { icon: ShoppingCart, label: 'Площадка', href: '/marketplace' },
+  { icon: Video, label: 'ItamHub', href: '/itamhub' },
   { icon: Bell, label: 'Уведомления', href: '/notifications' },
   { icon: Settings, label: 'Настройки', href: '/settings' },
 ];
@@ -33,7 +36,7 @@ export const Sidebar = () => {
     <motion.aside
       initial={{ width: 240 }}
       animate={{ width: collapsed ? 72 : 240 }}
-      className="hidden md:flex flex-col h-screen bg-sidebar border-r border-sidebar-border sticky top-0"
+      className="hidden md:flex flex-col h-screen bg-sidebar border-r border-sidebar-border fixed top-0 left-0 z-50 transition-all duration-300"
     >
       {/* Logo */}
       <div className="flex items-center gap-3 p-4 border-b border-sidebar-border">
