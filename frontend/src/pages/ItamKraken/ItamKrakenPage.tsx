@@ -74,8 +74,8 @@ export const ItamKrakenPage = () => {
       });
       
       // Обновляем данные пользователя
-      await refetchUser();
       queryClient.invalidateQueries({ queryKey: queryKeys.me });
+      await refetchUser();
       
       setSelectedProduct(null);
       setQuantity(1);
